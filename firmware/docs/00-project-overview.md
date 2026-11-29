@@ -113,7 +113,7 @@ rzn2l-fw/src/
 | 위험 | 영향 | 먼저 확인하는 곳 |
 |---|---|---|
 | J-Link 로 Cortex-R52 를 RAM 실행 디버그할 수 있는지 (macOS) | 막히면 M1 전체가 늦어진다 | 10 · 20 |
-| rz-fsp v4.3.0 에 디바이스 헤더 · startup · CMSIS Core-R · FreeRTOS R52 포트가 다 있는지 | 없으면 다른 곳에서 가져오거나 직접 써야 한다 | [11](11-vendor-libs.md) 4절 |
+| rz-fsp BSP 가 GCC 로 바로 빌드되는지 | 필요한 파일은 다 있다(2026-11-29 확인). 링커 스크립트와 CMSIS 6 · FreeRTOS-Kernel 본체만 따로 둔다 | 20 ([11](11-vendor-libs.md) 4절) |
 | FSP 생성물(설정 헤더 · `hal_data` · 벡터 테이블)을 손으로 쓰는 양 | 모듈이 늘 때마다 손이 간다 | 11 · 20 |
 | SII EEPROM 이 ESC 의 I2C 핀에 붙어 있는지 | ESC 는 EEPROM 에뮬레이션을 지원하지 않는다. EEPROM 없이는 슬레이브가 안 뜬다 | 03 · 51 |
 | SOEM 을 `cc` 로 세 OS 에서 빌드 | Windows 는 Npcap SDK 링크가 필요하다. macOS 동작은 확인했다 | 60 (첫 시험) |

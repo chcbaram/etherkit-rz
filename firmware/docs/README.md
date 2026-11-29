@@ -10,16 +10,15 @@ RT-Thread EtherKit 보드(Renesas RZ/N2L — Cortex-R52 400 MHz, EtherCAT ESC �
 | 단계 | **M0 계획** — 개요([00](00-project-overview.md)), 라이브러리 관리([11](11-vendor-libs.md)), 이 로드맵 |
 | 디버거 | J-Link (J1) — 아직 접속해 보지 않았다 |
 | 콘솔 | UART0 (P16_5 TXD0 / P16_6 RXD0) → CH340N → CN8 — 예정 |
-| SDK | renesas/rz-fsp v4.3.0 (커밋 고정 예정) · 생성물 직접 작성 |
+| SDK | renesas/rz-fsp v4.3.0 (`f4fd2e1`, 구성 확인 완료) · 생성물 직접 작성 |
 | 펌웨어 | 없음 |
 | PC | `software/baram-ecat` (Rust · egui · SOEM) — 없음 |
 
 ### 다음 작업
 
-1. **11장 4절 확인** — rz-fsp v4.3.0 에 디바이스 헤더 · startup · CMSIS Core-R · FreeRTOS R52 포트가 있는지
-2. **10 개발 환경** — J-Link 소프트웨어 설치, Cortex-R52 접속, RAM 에 쓰고 읽기
-3. **01~03 레퍼런스** — 부트 모드(SW1), 메모리 맵, 회로도 핀 매핑
-4. **20 LED** — RAM 실행으로 첫 점멸
+1. **10 개발 환경** — J-Link 소프트웨어 설치, Cortex-R52 접속, RAM 에 쓰고 읽기
+2. **01~03 레퍼런스** — 부트 모드(SW1), 메모리 맵, 회로도 핀 매핑
+3. **20 LED** — RAM 실행으로 첫 점멸
 
 ### 미해결 과제
 
@@ -28,7 +27,7 @@ RT-Thread EtherKit 보드(Renesas RZ/N2L — Cortex-R52 400 MHz, EtherCAT ESC �
 | 칩 품번 M04 / M08 | RT-Thread README 는 M04, 회로도와 사용자 매뉴얼은 M08 이다. 메모리와 SVD 가 달라질 수 있다 | 03 (보드 실물) |
 | J-Link 로 R52 RAM 실행 디버그 (macOS) | M1 전체의 전제다 | 10 · 20 |
 | J-Link 플래시 로더의 GD25LQ64E(1.8 V) 지원 | 안 되면 우리 CLI 로 xSPI 에 쓴다 | 25 |
-| rz-fsp 에 빠진 파일 | 디바이스 헤더 · startup · CMSIS-R · FreeRTOS 포트 | 20 전 ([11](11-vendor-libs.md) 4절) |
+| rz-fsp BSP 의 GCC 빌드 | v4.3.0 에 디바이스 헤더 · startup · CR52 코어 헤더 · FreeRTOS 포트는 있다(확인). CMSIS 6 의 `cmsis_gcc.h` 와 FreeRTOS-Kernel 본체, 링커 스크립트는 따로 둔다. GCC 15.3 으로 실제 컴파일되는지는 모른다 | 20 ([11](11-vendor-libs.md) 4절) |
 | OTP 디버그 인증 · SUDIS | 디버거 접속이나 SCI 부트가 막힐 수 있다 | 10 |
 | SII EEPROM 결선 | AT24C16(IIC0, P13_2/P13_3)이 ESC I2C 핀인지. ESC 는 EEPROM 에뮬레이션을 지원하지 않는다 | 03 · 51 |
 | SOEM 을 Rust 에서 세 OS 로 빌드 | `cc` 크레이트로 정적 링크. macOS 에서 Linux 와 같이 동작하는 것은 확인했다(2026-11-29). Windows(Npcap)는 남았다 | 60 |

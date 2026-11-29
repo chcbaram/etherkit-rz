@@ -1,7 +1,7 @@
 # 11. 제조사 · 외부 라이브러리 관리
 
 > RZ/N2L FSP 와 오픈소스 라이브러리를 이 저장소에서 어떻게 가져오고, 고정하고, 고치는지 정한다.
-> **이 문서는 방침과 검토다.** `tools/fetch_rz_fsp.py` 와 `SOURCES.md` 는 20번 단계에서 만든다.
+> **이 문서는 방침과 검토다.** rz-fsp v4.3.0 구성은 4절에서 확인했다. `tools/fetch_rz_fsp.py` 와 `SOURCES.md` 는 20번 단계에서 만든다.
 > 관련: [00-project-overview.md](00-project-overview.md)
 >
 > 출처: [renesas/rz-fsp](https://github.com/renesas/rz-fsp) v4.3.0 README · LICENSE.md · 릴리스 노트, [renesas/rzn-fsp](https://github.com/renesas/rzn-fsp) README, [RT-Thread-Studio/sdk-bsp-rzn2l-etherkit](https://github.com/RT-Thread-Studio/sdk-bsp-rzn2l-etherkit), FRDM-IMXRT1186 `docs/11-sdk-vendoring.md`, titan-mini `docs/11-fsp-config.md`
@@ -66,18 +66,54 @@ rz-fsp/
 | 51~ ESC | **FSP 모듈 없음.** SOES `esc_hw.c` 가 ESC 레지스터를 직접 다룬다. 클럭 · 리셋 · 핀은 `bsp` 와 `r_ether_selector` 로 |
 | 54 DC | `r_gpt` 또는 ESC SYNC0 인터럽트 직접 |
 
-## 4. 첫 작업 — 확인하지 못한 것
+## 4. v4.3.0 구성 확인 (2026-11-29)
 
-rz-fsp 저장소를 겉에서만 봤다. 20번을 시작하기 전에 아래를 먼저 확인한다. 하나라도 없으면 출처를 따로 찾아야 한다.
+v4.3.0 태그를 `rzn/` 만 받아(29 MB) 직접 확인했다.
 
-| 확인할 것 | 왜 | 없으면 |
+| | |
+|---|---|
+| 태그 | `v4.3.0` = [`f4fd2e1`](https://github.com/renesas/rz-fsp/tree/f4fd2e11fdd44b863c2de16c34e0e1cdc489232c) (2026-11-03) |
+| `fsp_version.h` | `4.3.0` |
+| RZ/N 경로 | `rzn/rz/fsp/{inc,src}` · `rzn/rz/board/{rzn2l_rsk,rzn2h_evb}` |
+
+### 있는 것
+
+| 확인할 것 | 결과 | 위치 (`rzn/rz/fsp/src/bsp/` 기준) |
 |---|---|---|
-| RZ/N2L 디바이스 헤더 (`R9A07G084.h` 등)가 `fsp/src/bsp/cmsis/Device/...` 아래에 있는지 | 레지스터 정의 | FSP 팩(`Renesas.RZN_mcu_rzn2l.*.pack`)에서 꺼낸다 |
-| startup(`startup_core.c` 등)과 `system.c` | 리셋 벡터, EL2 → EL1 진입, 캐시 · MPU | 직접 쓴다 (ARMv8-R) |
-| CMSIS Core-R 헤더 (Cortex-R52) | `__get_CPSR` 같은 코어 접근 | 릴리스 노트가 고정한 CMSIS_6 커밋에서 받는다 |
-| FreeRTOS 의 Cortex-R52 포트가 `rm_freertos_port` 에 있는지 | 27번 | FreeRTOS-Kernel 의 ARMv8-R 포트를 검토한다 |
-| SVD (`R9A07G084M08.svd`) | 디버거 레지스터 보기 | 팩 안에 있다(블록도 분석 자료). 저장소 밖 자산으로 둔다 |
-| v4.3.0 태그의 커밋 SHA | 고정 기준 | — |
+| 디바이스 헤더 | **있다** — `R9A07G084.h` 하나로 M04 · M08 공용 | `cmsis/Device/RENESAS/Include/` |
+| startup · system | **있다** — GCC 경로 포함. EL2 에서 시작해 `ELR_hyp` 로 EL1 진입, BTCM · 주변장치 영역 설정 | `cmsis/Device/RENESAS/Source/{startup,system}.c`, `Source/cr/{startup,system}_core.c` |
+| Cortex-R52 코어 헤더 | **있다** — `core_cr52.h`, `cmsis_cp15.h` | `cmsis/Device/RENESAS/Include/cr/` |
+| 캐시 · MPU · IRQ (R 코어) | **있다** | `mcu/all/cr/bsp_{cache,mpu,irq,delay}_core.c` |
+| RZ/N2L 전용 BSP | **있다** — `bsp_feature.h`, `bsp_mcu_info.h`, **`bsp_loader_param.c`** (플래시 부팅용 로더 파라미터) | `mcu/rzn2l/` |
+| FreeRTOS Cortex-R52 포트 | **있다** — `port.c`, `portmacro_cr52.h` | `../rm_freertos_port/cr52/` |
+| 3절에서 쓸 모듈 | **전부 있다** — `r_ioport` `r_sci_uart` `r_cmt` `r_xspi_qspi` `r_xspi_hyper` `r_iic_master` `r_usb_basic` `r_usb_pcdc` `r_ether_selector` `r_ether_phy` `r_gmac` `r_gpt` | `../` |
+
+### 저장소 밖에서 가져와야 하는 것
+
+| 무엇 | 왜 | 출처 |
+|---|---|---|
+| CMSIS 6 Core 의 `cmsis_gcc.h` · `cmsis_version.h` · `r-profile/cmsis_gcc_r.h` | `cmsis_compiler_rz.h` 가 GCC 에서 `cmsis_gcc.h` 를 include 한다. CMSIS 6 에는 R-profile GCC 헤더가 있다(로컬 RA 도구의 CMSIS 6.1.0 에서 확인) | [ARM-software/CMSIS_6](https://github.com/ARM-software/CMSIS_6) — 태그는 20에서 고정 |
+| FreeRTOS-Kernel 본체 (`tasks.c` 등, `FreeRTOS.h`) | rz-fsp 에는 포트만 있다 | [FreeRTOS/FreeRTOS-Kernel](https://github.com/FreeRTOS/FreeRTOS-Kernel) — 27에서 고정 |
+| 링커 스크립트 | rz-fsp 에 `.ld` 가 없다 | **직접 쓴다** (6절) |
+| SVD | rz-fsp 에 없다 | FSP 팩. 저장소 밖 자산 (9절) |
+
+### 링커 스크립트가 만들어 줘야 하는 심볼
+
+startup · system 이 아래 심볼을 참조한다. 6절의 링커 스크립트는 이 이름들을 정의해야 한다.
+
+```
+_fvector_start  _fvector_end      _text_start   _text_end
+_data_start     _data_end         __bss_start__ __bss_end__
+_noncache_start _noncache_end     _sncbuffer_start _sncbuffer_end
+_secondary_start _secondary_end   __exidx_start __exidx_end
+__extab_start   __extab_end       __section_end
+```
+
+### 개발 순서에 주는 영향
+
+- `bsp_loader_param.c` 는 `BSP_CFG_RAM_EXECUTION` 이 0 이고 `BSP_CFG_USE_LOADER_PARAMETER` 가 1 일 때만 로더 파라미터를 만든다. **20~24 의 RAM 실행 빌드와 25 의 플래시 부팅 빌드를 설정 스위치 하나로 가를 수 있다.** 로더 파라미터 형식을 직접 만들 필요가 없을 수도 있다(25에서 확인).
+- `bsp_feature.h` 에 ATCM 0-wait 최대 클럭이 400 MHz(`BSP_FEATURE_CGC_CR52_ATCM_0WAIT_MAX_FREQ_HZ`)로 적혀 있다. 22번 클럭 설정에서 참고한다.
+- 이 파일들이 실제로 GCC 15.3 으로 컴파일되는지는 아직 모른다. 20번에서 처음 빌드할 때 확인한다.
 
 ## 5. 직접 쓰는 생성물 — `src/lib/rz_cfg/`
 
@@ -164,7 +200,9 @@ FRDM 과 같이 `bsp/ldscript/` 에 직접 쓴다. FSP 가 주는 링커 스크�
 
 ## 12. 확인 필요
 
-- [ ] 4절의 표 전부 (20번 시작 전)
+- [x] 4절 — rz-fsp v4.3.0 구성 (2026-11-29)
+- [ ] rz-fsp BSP 가 GCC 15.3 으로 컴파일되는지 (20)
+- [ ] CMSIS 6 · FreeRTOS-Kernel 고정 태그
 - [ ] TCM · SRAM · HyperRAM 주소 (02장)
 - [ ] SOES 최신 태그와 GPL 예외 문구의 정확한 범위
 - [x] macOS 에서 SOEM 동작 — 확인했다 (2026-11-29)
