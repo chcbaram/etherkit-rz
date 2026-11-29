@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif">
+  <style>
+    .b   { font-size: 13px; font-weight: 600; }
+    .s   { font-size: 11.5px; fill: #6b7280; }
+    .m   { font-size: 11.5px; font-family: ui-monospace, Menlo, Consolas, monospace; fill: #4b5563; }
+    .ttl { font-size: 15px; font-weight: 700; fill: #374151; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="430" fill="#fbfbfd"/>
+
+  <text x="20" y="28" class="ttl">부팅 시퀀스 — xSPI0 부팅 (MD2~0 = Low)</text>
+  <text x="20" y="48" class="s">부트 ROM 이 로더(≤ 120 KB)를 BTCM 으로 복사해 실행하고, 로더가 앱을 RAM 으로 옮긴다 · HW 매뉴얼 3.5</text>
+
+  <rect x="20" y="76" width="168" height="110" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.4"/>
+  <text x="104" y="100" class="b" text-anchor="middle" fill="#374151">① 리셋 해제</text>
+  <text x="104" y="124" class="s" text-anchor="middle">MD · MDV · MDD 래치</text>
+  <text x="104" y="144" class="s" text-anchor="middle">SW1: ON = Low</text>
+  <text x="104" y="164" class="m" text-anchor="middle">MD_MON</text>
+
+  <rect x="206" y="76" width="168" height="110" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+  <text x="290" y="100" class="b" text-anchor="middle" fill="#b45309">② 부트 ROM</text>
+  <text x="290" y="124" class="m" text-anchor="middle">0x1100_0000</text>
+  <text x="290" y="144" class="s" text-anchor="middle">CPU 200 MHz</text>
+  <text x="290" y="164" class="s" text-anchor="middle">xSPI0 x1 · 12.5 MHz</text>
+
+  <rect x="392" y="76" width="168" height="110" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+  <text x="476" y="100" class="b" text-anchor="middle" fill="#b45309">③ 로더 파라미터</text>
+  <text x="476" y="124" class="m" text-anchor="middle">0x6000_0000</text>
+  <text x="476" y="144" class="s" text-anchor="middle">76 B · CHECK_SUM</text>
+  <text x="476" y="164" class="s" text-anchor="middle">xSPI 속도 다시 설정</text>
+
+  <rect x="578" y="76" width="168" height="110" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.4"/>
+  <text x="662" y="100" class="b" text-anchor="middle" fill="#1e40af">④ 로더 (BTCM)</text>
+  <text x="662" y="124" class="m" text-anchor="middle">0x0010_2000</text>
+  <text x="662" y="144" class="s" text-anchor="middle">최대 120 KB</text>
+  <text x="662" y="164" class="s" text-anchor="middle">우리 부트로더 자리</text>
+
+  <rect x="764" y="76" width="168" height="110" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
+  <text x="848" y="100" class="b" text-anchor="middle" fill="#3730a3">⑤ 앱</text>
+  <text x="848" y="124" class="m" text-anchor="middle">0x1000_0000</text>
+  <text x="848" y="144" class="s" text-anchor="middle">System RAM · ATCM</text>
+  <text x="848" y="164" class="s" text-anchor="middle">main()</text>
+
+  <path d="M188,131 H206" fill="none" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#a)"/>
+  <path d="M374,131 H392" fill="none" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#a)"/>
+  <path d="M560,131 H578" fill="none" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#a)"/>
+  <path d="M746,131 H764" fill="none" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#a)"/>
+
+  <text x="20" y="228" class="b">xSPI0 CS0 플래시 — GD25LQ64E 8 MB (파티션은 초안)</text>
+  <rect x="20" y="240" width="140" height="50" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+  <text x="90" y="260" class="b" text-anchor="middle" fill="#b45309">로더 파라미터</text>
+  <text x="90" y="279" class="m" text-anchor="middle">0x6000_0000</text>
+  <rect x="166" y="240" width="250" height="50" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.4"/>
+  <text x="291" y="260" class="b" text-anchor="middle" fill="#1e40af">로더 프로그램</text>
+  <text x="291" y="279" class="m" text-anchor="middle">0x6000_004C</text>
+  <rect x="422" y="240" width="90" height="50" rx="6" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.4"/>
+  <text x="467" y="260" class="b" text-anchor="middle" fill="#a16207">TAG</text>
+  <text x="467" y="279" class="s" text-anchor="middle">4 KB</text>
+  <rect x="518" y="240" width="250" height="50" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
+  <text x="643" y="260" class="b" text-anchor="middle" fill="#3730a3">앱 이미지</text>
+  <text x="643" y="279" class="m" text-anchor="middle">0x6004_1000</text>
+  <rect x="774" y="240" width="166" height="50" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.4" stroke-dasharray="5 3"/>
+  <text x="857" y="260" class="b" text-anchor="middle" fill="#6b7280">업데이트 · 데이터</text>
+  <text x="857" y="279" class="m" text-anchor="middle">0x6040_0000~</text>
+
+  <rect x="166" y="336" width="250" height="50" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.4"/>
+  <text x="291" y="356" class="b" text-anchor="middle" fill="#1e40af">BTCM — 로더 실행</text>
+  <text x="291" y="375" class="m" text-anchor="middle">0x0010_2000~0x0011_FFFF</text>
+  <rect x="518" y="336" width="250" height="50" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
+  <text x="643" y="356" class="b" text-anchor="middle" fill="#3730a3">System RAM · ATCM — 앱 실행</text>
+  <text x="643" y="375" class="m" text-anchor="middle">0x1000_0000 · 0x0000_0000</text>
+
+  <path d="M291,290 V336" fill="none" stroke="#3b82f6" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="300" y="318" class="s">부트 ROM 이 복사</text>
+  <path d="M643,290 V336" fill="none" stroke="#4f46e5" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="652" y="318" class="s">로더가 복사</text>
+
+  <text x="20" y="414" class="s">SCI · USB 부팅 (복구): PC 가 S-레코드로 로더를 BTCM 에 직접 올린다 — 플래시를 읽지 않는다</text>
+</svg>

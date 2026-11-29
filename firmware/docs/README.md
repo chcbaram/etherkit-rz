@@ -16,8 +16,8 @@ RT-Thread EtherKit 보드(Renesas RZ/N2L — Cortex-R52 400 MHz, EtherCAT ESC �
 
 ### 다음 작업
 
-1. **10 개발 환경** — J-Link 소프트웨어 설치, Cortex-R52 접속, RAM 에 쓰고 읽기
-2. **01~03 레퍼런스** — 부트 모드(SW1), 메모리 맵, 회로도 핀 매핑
+1. **J-Link 코어 접속** — 인증 없음 · JTAG 체인 · 코어 인식까지는 됐고 마지막 접속에서 실패한다. SW1 을 SCI 부팅으로 바꿔 재시도 ([10](10-dev-environment.md) 3절)
+2. **03 보드 매핑** — 회로도 핀 매핑, 블록도를 저장소로
 3. **20 LED** — RAM 실행으로 첫 점멸
 
 ### 미해결 과제
@@ -25,7 +25,8 @@ RT-Thread EtherKit 보드(Renesas RZ/N2L — Cortex-R52 400 MHz, EtherCAT ESC �
 | 과제 | 왜 중요한가 | 언제 |
 |---|---|---|
 | 칩 품번 M04 / M08 | RT-Thread README 는 M04, 회로도와 사용자 매뉴얼은 M08 이다. 메모리와 SVD 가 달라질 수 있다 | 03 (보드 실물) |
-| J-Link 로 R52 RAM 실행 디버그 (macOS) | M1 전체의 전제다 | 10 · 20 |
+| **보드 전원 고장 (2026-11-29)** | CN8 로 VCC_5V(5 V)는 들어오지만 PMIC(DA9080, IC22) 출력이 나오지 않아 D16 이 꺼져 있다. 처음에는 VTref 3.33 V 로 정상이었고, 보드 전원을 뺀 동안 J-Link 가 J1 에 꽂혀 있었다. 역급전 영향인지 고장인지 가리지 못했다. 회로도 9쪽 측정점: VSYS · EN · TP11(1.1 V) · TP10(1.8 V) · VCC_3V3 · TP14(PG1) | 보드 수리 · 교체 뒤 |
+| J-Link 코어 접속 실패 | 프로브 V9.40 · 펌웨어 2021. 인증은 필요 없고 코어까지 인식한 뒤 실패한다. 보드 상태인지 프로브인지 가려야 한다. M1 전체의 전제다 | 지금 ([10](10-dev-environment.md) 3절) |
 | J-Link 플래시 로더의 GD25LQ64E(1.8 V) 지원 | 안 되면 우리 CLI 로 xSPI 에 쓴다 | 25 |
 | rz-fsp BSP 의 GCC 빌드 | v4.3.0 에 디바이스 헤더 · startup · CR52 코어 헤더 · FreeRTOS 포트는 있다(확인). CMSIS 6 의 `cmsis_gcc.h` 와 FreeRTOS-Kernel 본체, 링커 스크립트는 따로 둔다. GCC 15.3 으로 실제 컴파일되는지는 모른다 | 20 ([11](11-vendor-libs.md) 4절) |
 | OTP 디버그 인증 · SUDIS | 디버거 접속이나 SCI 부트가 막힐 수 있다 | 10 |
@@ -55,8 +56,8 @@ RT-Thread EtherKit 보드(Renesas RZ/N2L — Cortex-R52 400 MHz, EtherCAT ESC �
 | 문서 | 내용 | 상태 |
 |---|---|---|
 | [00-project-overview](00-project-overview.md) | 목표, 시스템 구성, 구성요소 선택과 근거, 마일스톤, 위험 | ✅ |
-| `01-boot-sequence.md` | 부트 모드(SW1: MD0~2, MDD), xSPI0 부팅, 로더 파라미터, SCI 부트 | 예정 |
-| `02-memory-map.md` | TCM · SRAM · xSPI0 CS0/CS1 주소, 플래시 파티션 계획 | 예정 |
+| [01-boot-sequence](01-boot-sequence.md) | 부트 모드(SW1: ON = Low), MDV 전압, 부트 ROM 다섯 단계, 로더 파라미터 76 B, 로더 ≤ 120 KB → BTCM, SCI · USB 부팅(복구) | ✅ |
+| [02-memory-map](02-memory-map.md) | 주소 공간, TCM · System RAM · 미러 · AXIS 별칭, xSPI0 CS0/CS1, 주변장치 베이스, 배치와 플래시 파티션(초안) | ✅ |
 | `03-board-mapping.md` | 회로도 V1.2 에서 확정한 핀 매핑과 부품 목록. 블록도 | 예정 |
 | `05-ethercat-overview.md` | 내장 ESC, `ether_selector` 로 포트 나누기, RTL8211F ×3, SII EEPROM, LED | 예정 |
 
@@ -64,7 +65,7 @@ RT-Thread EtherKit 보드(Renesas RZ/N2L — Cortex-R52 400 MHz, EtherCAT ESC �
 
 | 문서 | 내용 | 상태 |
 |---|---|---|
-| `10-dev-environment.md` | J-Link + JLinkGDBServer, Cortex-R52 접속, RAM 실행, SVD | 예정 |
+| [10-dev-environment](10-dev-environment.md) | J-Link 를 고른 이유, 접속 절차(리셋 정지 · 디버그 인증), RAM 실행 전략, 플래시 기록 경로, VSCode | ✅ (조사 · 실물 확인 남음) |
 | [11-vendor-libs](11-vendor-libs.md) | rz-fsp 와 오픈소스 관리 방식, 직접 쓰는 생성물, 라이선스 | ✅ (방침) |
 | `12-project-skeleton.md` | 디렉터리, 계층 규칙, CMake, 링크, VSCode, `software/` 와 `tools/` 의 구분 | 예정 |
 | `13-os-setup.md` | macOS / Windows / Linux 구축 절차 (펌웨어 + baram-ecat) | 예정 |
@@ -129,6 +130,8 @@ RT-Thread EtherKit 보드(Renesas RZ/N2L — Cortex-R52 400 MHz, EtherCAT ESC �
 |---|---|
 | ![](images/system-overview.svg) | [00](00-project-overview.md) 시스템 구성 |
 | ![](images/roadmap.svg) | [00](00-project-overview.md) 마일스톤 |
+| ![](images/boot-sequence.svg) | [01](01-boot-sequence.md) 부팅 시퀀스 |
+| ![](images/memory-map.svg) | [02](02-memory-map.md) 메모리 맵 |
 | ![](images/baram-ecat-layout.svg) | [90](90-baram-ecat-ui.md) baram-ecat 화면 구성 |
 
 그림은 전부 손으로 쓴 SVG 다. 코드블록 ASCII 아트는 한글이 2칸 폭이라 정렬이 깨진다. 아래 두 스크립트로 검사한다.
@@ -143,7 +146,8 @@ python3 firmware/docs/check_links.py    # 상대 링크 · 앵커
 | 자료 | 위치 |
 |---|---|
 | EtherKit 회로도 V1.2 | `hardware/EtherKit_Board_Schematic.pdf` |
-| RZ/N2L Group User's Manual: Hardware Rev.1.30 | `hardware/ref/` (저장소 밖) |
+| RZ/N2L Group User's Manual: Hardware Rev.1.40 (R01UH0955EJ0140) | `hardware/ref/` (저장소 밖, `.gitignore`) |
+| RZ/N2L Datasheet Rev.1.40 (R01DS0397EJ0140) | `hardware/ref/` (저장소 밖) |
 | EtherKit 블록도 분석 (2026-11) | `~/Downloads/etherkit-block-diagram.html` (저장소 밖. 03장에서 이 저장소로 옮긴다) |
 | renesas/rz-fsp v4.3.0 | <https://github.com/renesas/rz-fsp> |
 | RT-Thread EtherKit BSP (참고만) | <https://github.com/RT-Thread-Studio/sdk-bsp-rzn2l-etherkit> |
