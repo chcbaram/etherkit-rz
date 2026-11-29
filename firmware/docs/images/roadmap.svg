@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif">
+  <style>
+    .b   { font-size: 13px; font-weight: 600; }
+    .s   { font-size: 11.5px; fill: #6b7280; }
+    .m   { font-size: 11.5px; font-family: ui-monospace, Menlo, Consolas, monospace; fill: #4b5563; }
+    .ttl { font-size: 15px; font-weight: 700; fill: #374151; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="300" fill="#fbfbfd"/>
+
+  <text x="20" y="28" class="ttl">마일스톤 — 브링업 → 슬레이브 → GUI → 업데이트</text>
+  <text x="20" y="48" class="s">숫자는 로드맵 문서 번호 · 슬레이브는 SOEM CLI 로 먼저 확인하고 GUI 로 넘어간다</text>
+
+  <rect x="20" y="80" width="120" height="130" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.4"/>
+  <text x="80" y="104" class="b" text-anchor="middle" fill="#374151">M0 문서</text>
+  <text x="80" y="130" class="m" text-anchor="middle">00 · 11</text>
+  <text x="80" y="152" class="s" text-anchor="middle">개요 · 라이브러리</text>
+  <text x="80" y="172" class="s" text-anchor="middle">로드맵</text>
+
+  <rect x="154" y="80" width="120" height="130" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.4"/>
+  <text x="214" y="104" class="b" text-anchor="middle" fill="#1e40af">M1 브링업</text>
+  <text x="214" y="130" class="m" text-anchor="middle">20~24</text>
+  <text x="214" y="152" class="s" text-anchor="middle">LED · UART · CLI</text>
+  <text x="214" y="172" class="s" text-anchor="middle">400 MHz</text>
+  <text x="214" y="192" class="s" text-anchor="middle">RAM 실행</text>
+
+  <rect x="288" y="80" width="120" height="130" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
+  <text x="348" y="104" class="b" text-anchor="middle" fill="#3730a3">M2 단독 부팅</text>
+  <text x="348" y="130" class="m" text-anchor="middle">25~29</text>
+  <text x="348" y="152" class="s" text-anchor="middle">xSPI 플래시 부팅</text>
+  <text x="348" y="172" class="s" text-anchor="middle">HyperRAM · RTOS</text>
+  <text x="348" y="192" class="s" text-anchor="middle">event · EEPROM</text>
+
+  <rect x="422" y="80" width="120" height="130" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+  <text x="482" y="104" class="b" text-anchor="middle" fill="#075985">M3 슬레이브</text>
+  <text x="482" y="130" class="m" text-anchor="middle">05 · 50~53</text>
+  <text x="482" y="152" class="s" text-anchor="middle">PHY · ESC · SOES</text>
+  <text x="482" y="172" class="s" text-anchor="middle">SOEM 에서 OP</text>
+  <text x="482" y="192" class="s" text-anchor="middle">PDO 송수신</text>
+
+  <rect x="556" y="80" width="120" height="130" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+  <text x="616" y="104" class="b" text-anchor="middle" fill="#b45309">M4 GUI 마스터</text>
+  <text x="616" y="130" class="m" text-anchor="middle">60~63</text>
+  <text x="616" y="152" class="s" text-anchor="middle">baram-ecat</text>
+  <text x="616" y="172" class="s" text-anchor="middle">스캔 · 상태 전이</text>
+  <text x="616" y="192" class="s" text-anchor="middle">PDO 그래프 · SDO</text>
+
+  <rect x="690" y="80" width="120" height="130" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4"/>
+  <text x="750" y="104" class="b" text-anchor="middle" fill="#c2410c">M5 업데이트</text>
+  <text x="750" y="130" class="m" text-anchor="middle">30·40~45</text>
+  <text x="750" y="152" class="s" text-anchor="middle">부트로더 · TAG</text>
+  <text x="750" y="172" class="s" text-anchor="middle">UART · USB · FoE</text>
+  <text x="750" y="192" class="s" text-anchor="middle">55 · 64 GUI 짝</text>
+
+  <rect x="824" y="80" width="120" height="130" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.4" stroke-dasharray="5 3"/>
+  <text x="884" y="104" class="b" text-anchor="middle" fill="#6b7280">M6 다듬기</text>
+  <text x="884" y="130" class="m" text-anchor="middle">54 · 56 · 65</text>
+  <text x="884" y="152" class="s" text-anchor="middle">DC 동기 · EoE</text>
+  <text x="884" y="172" class="s" text-anchor="middle">세 OS 배포</text>
+
+  <path d="M140,145 H154" fill="none" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#a)"/>
+  <path d="M274,145 H288" fill="none" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#a)"/>
+  <path d="M408,145 H422" fill="none" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#a)"/>
+  <path d="M542,145 H556" fill="none" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#a)"/>
+  <path d="M676,145 H690" fill="none" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#a)"/>
+  <path d="M810,145 H824" fill="none" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#a)"/>
+
+  <text x="80" y="236" class="b" text-anchor="middle" fill="#b91c1c">▲ 지금</text>
+  <text x="20" y="276" class="s">J-Link 접속 · 플래시 기록 위험은 M1 (RAM 실행) 과 M2 (플래시) 로 나눈다 · 부트로더는 USB · FoE 가 앱에서 검증된 뒤</text>
+</svg>
