@@ -13,7 +13,7 @@
   <rect x="0" y="0" width="960" height="520" fill="#fbfbfd"/>
 
   <text x="20" y="28" class="ttl">시스템 구성 — EtherKit 슬레이브와 PC 마스터</text>
-  <text x="20" y="48" class="s">보드: SOES + 내장 ESC · PC: baram-ecat → pysoem → SOEM → NIC · 디버그는 J-Link</text>
+  <text x="20" y="48" class="s">보드: SOES + 내장 ESC · PC: baram-ecat (Rust) → SOEM → NIC · 디버그는 J-Link</text>
 
   <!-- 보드 -->
   <rect x="20" y="64" width="510" height="436" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
@@ -71,10 +71,10 @@
 
   <rect x="625" y="100" width="300" height="52" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
   <text x="775" y="121" class="b" text-anchor="middle" fill="#b45309">baram-ecat · GUI 마스터</text>
-  <text x="775" y="140" class="s" text-anchor="middle">Python · retro-ui · 스캔 · PDO · SDO · FoE</text>
+  <text x="775" y="140" class="s" text-anchor="middle">Rust · egui · 스캔 · PDO · SDO · FoE</text>
 
   <rect x="625" y="164" width="300" height="96" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
-  <text x="775" y="185" class="b" text-anchor="middle" fill="#075985">pysoem → SOEM v2 → NIC</text>
+  <text x="775" y="185" class="b" text-anchor="middle" fill="#075985">SOEM v2 (정적 링크) → NIC</text>
   <text x="775" y="204" class="s" text-anchor="middle">EtherCAT 전용 NIC 하나</text>
   <text x="775" y="222" class="s" text-anchor="middle">USB-Ethernet 어댑터 가능</text>
   <text x="775" y="240" class="m" text-anchor="middle">EtherType 0x88A4</text>

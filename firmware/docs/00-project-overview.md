@@ -15,7 +15,7 @@
 |---|---|---|
 | 1 | **보드 브링업** | LED · UART 콘솔 · CLI · 클럭 400 MHz · xSPI 플래시 부팅 · HyperRAM · FreeRTOS |
 | 2 | **EtherCAT 슬레이브** | SOES 가 내장 ESC 위에서 돈다. PC 의 SOEM 에서 INIT → PREOP → SAFEOP → OP 로 가고 PDO 가 오간다 |
-| 3 | **PC GUI 마스터 `baram-ecat`** | NIC 를 고르면 슬레이브를 찾는다. 상태 전이, PDO 실시간 보기와 그래프, SDO 읽기/쓰기를 한다. Windows · Linux · macOS 에서 같은 코드로 돈다 |
+| 3 | **PC GUI 마스터 `baram-ecat`** | TwinCAT 의 I/O 화면 같은 **일반 EtherCAT 도구**. 스캔하면 왼쪽 트리에 슬레이브가 나오고, 고르면 오른쪽에 상세(정보 · 상태 · PDO · 실시간 값 · CoE · 업데이트)가 나와 값을 보고 설정한다. EtherKit 이 아닌 슬레이브도 같은 화면으로 다룬다. Windows · Linux · macOS 에서 같은 코드로 돈다 ([90](90-baram-ecat-ui.md)) |
 | 4 | **부트로더 + 앱** | 부트로더가 TAG 를 검증하고 앱으로 점프한다. 업데이트는 **UART · USB · EtherCAT(FoE)** 세 경로로 한다 |
 
 ## 2. 시스템 구성
@@ -23,7 +23,7 @@
 | 쪽 | 구성 |
 |---|---|
 | 보드 | `rzn2l-boot` (부트로더) → `rzn2l-fw` (앱: FreeRTOS · SOES · CLI). 내장 ESC 가 ETHCAT0~2 포트(RTL8211F)로 나간다. CN8 은 USB-UART 콘솔, CN7 은 USB HS 디바이스 |
-| PC | `baram-ecat` (Python) → pysoem → SOEM → 일반 이더넷 NIC (USB-Ethernet 어댑터 포함). 콘솔은 baram-term 으로 따로 본다 |
+| PC | `baram-ecat` (Rust · egui) → SOEM (C, 정적 링크) → 일반 이더넷 NIC (USB-Ethernet 어댑터 포함). 콘솔은 baram-term 으로 따로 본다 |
 | 디버그 | J-Link → J1 (JTAG/SWD) → JLinkGDBServer → VSCode Cortex-Debug |
 
 EtherCAT 은 IP 를 쓰지 않는다. PC 의 NIC 하나를 EtherCAT 전용으로 쓰고, raw 이더넷 프레임(EtherType `0x88A4`)이 그 NIC 를 지나간다.
@@ -38,25 +38,38 @@ EtherCAT 은 IP 를 쓰지 않는다. PC 의 NIC 하나를 EtherCAT 전용으로
 | 플래시 기록 | 1순위 J-Link 플래시 로더. 안 되면 RAM 에 올린 우리 펌웨어의 CLI 로 xSPI 에 쓴다 | J-Link 가 GD25LQ64E(1.8 V)를 지원하는지는 확인하지 못했다 |
 | RTOS | FreeRTOS (FSP `rm_freertos_port`, Cortex-R52) | 참조 보드와 같은 thread · module · event 구조를 쓴다 |
 | 슬레이브 스택 | **SOES**. 내장 ESC 용 하드웨어 계층(`esc_hw.c`)을 **직접 쓴다** | 업스트림에 RZ 포트가 없다. 다만 ESC 가 온칩 버스에 메모리 맵으로 붙어 있어서, SPI 로 붙는 LAN9252 포트보다 단순하다. FSP 의 `rm_ethercat_ssc_port` 는 Beckhoff SSC(비공개 소스)를 전제로 해서 쓰지 않는다 |
-| 마스터 스택 | **SOEM** v2.x 를 **pysoem** 으로 쓴다 | pysoem 은 MIT 라이선스이고 Windows · Linux · macOS 를 지원한다고 밝힌다 |
-| GUI | Python 3.10 이상 + **retro-ui** (pygame-ce) + uv | baram-term 과 같은 스택이라 겉모습과 조작감이 같다. retro-ui 를 그대로 다시 쓴다 |
+| 마스터 스택 | **SOEM** v2.x 소스를 고정해 두고 `cc` 크레이트로 빌드해 정적 링크한다. 쓰는 함수만 FFI 로 감싼다 | 쓰는 API 가 작다(초기화 · 구성 · 상태 전이 · processdata · SDO · FoE). v2 의 컨텍스트 기반 `ecx_*` API 는 FFI 로 감싸기 좋다. **macOS 에서 Linux 와 같이 동작하는 것을 확인했다** (2026-11-29) |
+| GUI | **Rust + egui (eframe)**, 레트로 테마 고정 | 이전에 만든 Rust/egui 레트로 테마 도구의 구조를 따른다. 검정 배경 · 고정폭 글꼴 · 1px 테두리 · 반전 선택으로 baram-term 과 같은 느낌을 낸다 |
 | 업데이트 | 부트로더가 UART · USB CDC · **EtherCAT FoE** 를 받는다. TAG 는 `firm_tag_t` 를 쓴다 | EtherCAT 의 표준 업데이트 경로는 BOOT(Bootstrap) 상태의 FoE 다. TAG 와 `download.py` 는 FRDM-IMXRT1186 42~43장을 따른다 |
 
-### 왜 Rust 가 아니라 Python 인가
+### 왜 Rust 인가
 
-처음 목표는 "Rust 가 되면 Rust" 였다. 따져 보니 Python 이 낫다.
+처음 목표는 "Rust 가 되면 Rust" 였다. 한때 Python(baram-term 의 retro-ui + pysoem)을 검토했지만 Rust 로 정했다.
 
-- SOEM 은 C 라이브러리다. Rust 로 쓰려면 bindgen/FFI 로 직접 감싸야 한다. 쓸 만한 래퍼 크레이트는 확인하지 못했다.
-- 레트로 UI 를 Rust 로 새로 만들어야 한다. Python 이면 baram-term 의 retro-ui 를 그대로 쓴다.
-- pysoem 이 세 OS 를 이미 지원한다.
+| 걱정했던 것 | 실제 |
+|---|---|
+| 레트로 UI 를 새로 만들어야 한다 | egui 기본 위젯에 테마만 입히면 된다. 이전 Rust/egui 도구에서 테마 파일이 100줄이 안 됐다 |
+| 세 OS 배포 | 같은 도구에서 macOS 유니버설 앱 · Windows(콘솔 창 없음) · Linux 묶음을 이미 만들어 봤다 |
+| SOEM 을 Rust 에서 쓰기 | C 소스를 `cc` 로 빌드해 정적 링크한다. 쓰는 함수가 적어 FFI 를 직접 쓴다. macOS 동작은 확인했다 |
 
-순수 Rust EtherCAT 마스터(ethercrab)도 있지만, 마스터는 SOEM 으로 정했으므로 고려하지 않는다.
+Rust 가 더 나은 점은 이렇다.
+
+- **주기 루프가 흔들리지 않는다.** PDO 를 1 ms 단위로 주고받는 전용 스레드를 GC · GIL 없이 돌린다. DC 동기(54)까지 가면 차이가 난다.
+- **실행 파일 하나로 배포한다.** Python 설치와 패키지 관리가 필요 없다.
+- **작업 스레드 ↔ 화면 구조**(`mpsc`), 텍스트 진행바, 로그 창, 상태 줄, 개발용 스크린샷 환경변수를 이전 도구에서 그대로 가져온다. FoE 업데이트 화면(64)은 플래시 도구 화면과 거의 같다.
+
+알아 둘 점이 둘 있다.
+
+- egui 내장 글꼴에는 한글이 없다. **화면 문구는 영문**으로 하거나, 한글 글꼴을 실행 파일에 넣는다. 60에서 정한다.
+- SOEM 을 정적 링크하므로 배포하는 실행 파일은 GPL-3.0 조건을 따른다([11](11-vendor-libs.md) 7절).
+
+순수 Rust 마스터(ethercrab)는 SOEM 이 어떤 OS 에서 막힐 때만 대안으로 본다.
 
 ## 4. 저장소 구조
 
 ```
 hardware/                 회로도 (ref/ 는 저장소 밖)
-tools/                    개발 환경 스크립트 — setup_tools.py (gcc · cmake · ninja · J-Link · python 점검)
+tools/                    개발 환경 스크립트 — setup_tools.py (gcc · cmake · ninja · J-Link · python · Rust 툴체인 점검)
 firmware/
   docs/                   이 문서들
   rzn2l-fw/               앱
@@ -103,7 +116,7 @@ rzn2l-fw/src/
 | rz-fsp v4.3.0 에 디바이스 헤더 · startup · CMSIS Core-R · FreeRTOS R52 포트가 다 있는지 | 없으면 다른 곳에서 가져오거나 직접 써야 한다 | [11](11-vendor-libs.md) 4절 |
 | FSP 생성물(설정 헤더 · `hal_data` · 벡터 테이블)을 손으로 쓰는 양 | 모듈이 늘 때마다 손이 간다 | 11 · 20 |
 | SII EEPROM 이 ESC 의 I2C 핀에 붙어 있는지 | ESC 는 EEPROM 에뮬레이션을 지원하지 않는다. EEPROM 없이는 슬레이브가 안 뜬다 | 03 · 51 |
-| SOEM v2 의 macOS 지원 | 현재 트리의 `osal/` · `oshw/` 에 macOS 가 없다. `contrib/` 로 옮겨졌는지 확인하지 못했다 | 60 |
+| SOEM 을 `cc` 로 세 OS 에서 빌드 | Windows 는 Npcap SDK 링크가 필요하다. macOS 동작은 확인했다 | 60 (첫 시험) |
 | 칩 품번 M04 / M08 | 메모리 크기와 SVD 가 달라질 수 있다 | 03 (보드 실물) |
 | OTP 의 디버그 인증(AUTHMODE)과 SCI/USB 부트 금지(SUDIS) 상태 | 디버거 접속이나 SCI 부트가 막힐 수 있다 | 10 · 20 |
 
@@ -121,4 +134,5 @@ rzn2l-fw/src/
 - [ ] 칩 품번 (M04 / M08)
 - [ ] J-Link 소프트웨어의 RZ/N2L 장치 이름과 macOS 에서의 R52 접속
 - [ ] J-Link 플래시 로더의 GD25LQ64E 지원
-- [ ] pysoem 의 macOS 실제 동작과 필요한 권한 (BPF)
+- [x] macOS 에서 SOEM 이 Linux 와 같이 동작하는지 — 확인했다 (2026-11-29). 권한은 프로그램을 `sudo` 로 실행하거나, NIC 가 쓰는 BPF 장치(`/dev/bpf*`)의 권한을 여는 명령으로 풀었던 것으로 기억한다. 정확한 명령 · SOEM 버전 · 빌드 방법은 60에서 다시 확인해 적는다
+- [ ] Windows 에서 Npcap 으로 SOEM 빌드 · 동작

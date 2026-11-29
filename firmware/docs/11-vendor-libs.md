@@ -116,14 +116,13 @@ FRDM 과 같이 `bsp/ldscript/` 에 직접 쓴다. FSP 가 주는 링커 스크�
 | CMSIS 6 | rz-fsp 가 고정한 커밋 | `src/lib/cmsis/` | Apache-2.0 | Core-R 만 |
 | FreeRTOS-Kernel | rz-fsp 가 고정한 커밋 (`d877cd5`) | `src/lib/freertos/` | MIT | |
 | SOES | 고정할 태그는 51에서 정한다 | `src/lib/soes/` | GPL-2.0 + 링크 예외 | 하드웨어 계층(`esc_hw.c`)은 우리 코드 |
-| SOEM | v2.0.1 (pysoem 이 묶는 버전) | PC 쪽 (`software/baram-ecat`) | GPL-3.0 또는 RT-Labs 상용 | 직접 vendoring 하지 않는다 |
-| pysoem | PyPI 고정 버전 | `software/baram-ecat` 의존성 | MIT | |
-| retro-ui | baram-term 저장소 | `software/baram-ecat` 의존성 | baram-term 과 같다 | 경로 의존인지 패키지인지는 60에서 정한다 |
+| SOEM | v2.x (태그는 60에서 고정) | `software/baram-ecat/soem/` | GPL-3.0 또는 RT-Labs 상용 | **커밋 고정으로 vendoring** 하고 `cc` 크레이트로 빌드 · 정적 링크. FFI 는 직접 쓴다 |
+| Rust 크레이트 (eframe/egui 등) | `Cargo.lock` 고정 | `software/baram-ecat/Cargo.toml` | 대부분 MIT/Apache-2.0 | crates.io 에서 받는다. `Cargo.lock` 을 커밋한다 |
 
 ### 라이선스 영향
 
 - **펌웨어**: SOES 는 GPL-2.0 이지만 "링크되는 파일" 예외가 있다. 우리 펌웨어 코드는 이 저장소의 MIT 라이선스를 유지할 수 있다. SOES 파일 자체는 원래 라이선스 그대로 둔다.
-- **baram-ecat**: pysoem 은 MIT 이지만 그 안에 묶인 SOEM 은 GPL-3.0 이다. baram-ecat 을 **실행 파일로 묶어 배포하면** GPL-3.0 조건이 따라온다. 소스로만 두거나, 배포물을 GPL-3.0 으로 내는 것 중 하나를 65에서 정한다.
+- **baram-ecat**: SOEM(GPL-3.0)을 정적 링크하므로 **배포하는 실행 파일은 GPL-3.0 조건**을 따른다. baram-ecat 소스를 GPL-3.0 으로 내거나, 실행 파일을 배포하지 않고 소스로만 두는 것 중 하나를 65에서 정한다. 펌웨어(MIT)와는 별개다.
 
 ## 8. 가져오지 않는 것
 
@@ -168,4 +167,5 @@ FRDM 과 같이 `bsp/ldscript/` 에 직접 쓴다. FSP 가 주는 링커 스크�
 - [ ] 4절의 표 전부 (20번 시작 전)
 - [ ] TCM · SRAM · HyperRAM 주소 (02장)
 - [ ] SOES 최신 태그와 GPL 예외 문구의 정확한 범위
-- [ ] SOEM v2 의 macOS 포트 위치(`contrib/`)와 pysoem 이 묶는 SOEM 버전
+- [x] macOS 에서 SOEM 동작 — 확인했다 (2026-11-29)
+- [ ] SOEM 고정 태그와, macOS 용 osal/oshw 를 어디서 가져오는지 (60)

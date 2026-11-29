@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 960 610" width="960" height="610" font-family="ui-monospace, Menlo, Consolas, monospace">
+  <style>
+    text { white-space: pre; }
+    .t   { font-size: 12.5px; fill: #d0d0d0; }
+    .d   { font-size: 12.5px; fill: #808080; }
+    .c   { font-size: 12.5px; fill: #5fd7ff; }
+    .g   { font-size: 12.5px; fill: #00d27a; }
+    .y   { font-size: 12.5px; fill: #ffd75f; }
+    .inv { font-size: 12.5px; fill: #000000; }
+  </style>
+  <rect x="0" y="0" width="960" height="610" fill="#000000"/>
+
+  <!-- 메뉴 -->
+  <text x="16" y="22" class="t">File   Scan   View   Help</text>
+  <text x="944" y="22" class="d" text-anchor="end">baram-ecat</text>
+  <path d="M0,32 H960" stroke="#a0a0a0" stroke-width="1"/>
+
+  <!-- 왼쪽: 장치 트리 -->
+  <rect x="12" y="44" width="300" height="440" fill="#000000" stroke="#a0a0a0" stroke-width="1"/>
+  <text x="24" y="64" class="d">DEVICES</text>
+  <text x="24" y="90" class="t">▾ en5  USB 1G LAN</text>
+  <rect x="20" y="98" width="284" height="20" fill="#d0d0d0"/>
+  <text x="24" y="113" class="inv">  ▾ [1] etherkit-rzn2l   OP</text>
+  <text x="24" y="136" class="t">      ▸ Inputs   (4)</text>
+  <text x="24" y="158" class="t">      ▸ Outputs  (2)</text>
+  <text x="24" y="182" class="t">  ▸ [2] example-io</text>
+  <text x="248" y="182" class="y">PREOP</text>
+  <text x="24" y="466" class="d">F5 scan · Enter select</text>
+
+  <!-- 오른쪽: 상세 -->
+  <rect x="324" y="44" width="624" height="440" fill="#000000" stroke="#a0a0a0" stroke-width="1"/>
+  <text x="336" y="66" class="d">General  EtherCAT  Process Data</text>
+  <rect x="588" y="52" width="72" height="20" fill="#d0d0d0"/>
+  <text x="594" y="66" class="inv">Online</text>
+  <text x="670" y="66" class="d">CoE  Update</text>
+  <path d="M324,78 H948" stroke="#808080" stroke-width="1"/>
+
+  <text x="336" y="100" class="d">Name         Type    Value     Dir</text>
+  <text x="336" y="124" class="t">LED_RGB      UINT8   0x03      out</text>
+  <text x="680" y="124" class="c">[write]</text>
+  <text x="336" y="146" class="t">DO           UINT8   0b0010    out</text>
+  <text x="680" y="146" class="c">[write]</text>
+  <text x="336" y="168" class="t">Button       UINT8   0x01      in</text>
+  <text x="336" y="190" class="t">DI           UINT8   0b0101    in</text>
+  <text x="336" y="212" class="t">ADC0         UINT16  1234      in</text>
+  <text x="680" y="212" class="g">~ graph</text>
+  <text x="336" y="234" class="t">Counter      UINT32  58211     in</text>
+
+  <rect x="336" y="250" width="600" height="140" fill="#000000" stroke="#808080" stroke-width="1"/>
+  <text x="346" y="268" class="d">ADC0  last 10 s</text>
+  <polyline fill="none" stroke="#00d27a" stroke-width="1.5" points="346,350 380,340 414,345 448,320 482,330 516,300 550,310 584,290 618,305 652,285 686,295 720,280 754,300 788,290 822,310 856,295 890,305 926,298"/>
+
+  <text x="336" y="414" class="t">State</text>
+  <text x="390" y="414" class="g">OP</text>
+  <text x="430" y="414" class="d">AL status 0x0000 · WKC 3/3</text>
+  <text x="336" y="440" class="c">[INIT] [PREOP] [SAFEOP] [OP] [BOOT]</text>
+  <text x="336" y="466" class="d">Outputs are written only in SAFEOP/OP</text>
+
+  <!-- 아래: 로그 -->
+  <rect x="12" y="496" width="936" height="80" fill="#000000" stroke="#a0a0a0" stroke-width="1"/>
+  <text x="24" y="516" class="t">16:40:01 scan en5: 2 slaves found</text>
+  <text x="24" y="538" class="c">16:40:02 [1] PREOP -&gt; SAFEOP -&gt; OP</text>
+  <text x="24" y="560" class="t">16:40:02 cycle 1.000 ms started</text>
+
+  <!-- 상태 줄 -->
+  <path d="M0,584 H960" stroke="#a0a0a0" stroke-width="1"/>
+  <text x="16" y="601" class="g">●</text>
+  <text x="32" y="601" class="t">en5 | 2 slaves | OP | 1.000 ms | WKC 3/3</text>
+  <text x="944" y="601" class="d" text-anchor="end">F5 scan · F2 state</text>
+</svg>

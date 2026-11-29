@@ -13,7 +13,7 @@ RT-Thread **EtherKit** 보드(Renesas RZ/N2L — Cortex-R52 400 MHz, EtherCAT ES
 | 콘솔 | UART0 → CH340N → CN8 USB-C |
 | 툴체인 | Arm GNU Toolchain 15.3 · CMake · Ninja |
 | SDK | renesas/rz-fsp v4.3.0 에서 필요한 파일만 (커밋 고정, BSD-3). 생성물은 직접 작성 |
-| 스택 | 슬레이브 SOES · 마스터 SOEM (pysoem) · FreeRTOS |
+| 스택 | 슬레이브 SOES · 마스터 SOEM · FreeRTOS |
 | 상태 | **계획 단계** — 개요와 로드맵 문서만 있음 |
 
 ## 구성
@@ -26,7 +26,7 @@ firmware/
   rzn2l-fw/            앱 펌웨어                             — 예정
   rzn2l-boot/          부트로더 (UART · USB · EtherCAT FoE 업데이트) — 예정
 software/
-  baram-ecat/          PC GUI EtherCAT 마스터 (Python · retro-ui · pysoem) — 예정
+  baram-ecat/          PC GUI EtherCAT 마스터 (Rust · egui · SOEM) — 예정
 ```
 
 ## 문서

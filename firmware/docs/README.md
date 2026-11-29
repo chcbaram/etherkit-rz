@@ -12,7 +12,7 @@ RT-Thread EtherKit 보드(Renesas RZ/N2L — Cortex-R52 400 MHz, EtherCAT ESC �
 | 콘솔 | UART0 (P16_5 TXD0 / P16_6 RXD0) → CH340N → CN8 — 예정 |
 | SDK | renesas/rz-fsp v4.3.0 (커밋 고정 예정) · 생성물 직접 작성 |
 | 펌웨어 | 없음 |
-| PC | `software/baram-ecat` — 없음 |
+| PC | `software/baram-ecat` (Rust · egui · SOEM) — 없음 |
 
 ### 다음 작업
 
@@ -31,7 +31,7 @@ RT-Thread EtherKit 보드(Renesas RZ/N2L — Cortex-R52 400 MHz, EtherCAT ESC �
 | rz-fsp 에 빠진 파일 | 디바이스 헤더 · startup · CMSIS-R · FreeRTOS 포트 | 20 전 ([11](11-vendor-libs.md) 4절) |
 | OTP 디버그 인증 · SUDIS | 디버거 접속이나 SCI 부트가 막힐 수 있다 | 10 |
 | SII EEPROM 결선 | AT24C16(IIC0, P13_2/P13_3)이 ESC I2C 핀인지. ESC 는 EEPROM 에뮬레이션을 지원하지 않는다 | 03 · 51 |
-| SOEM v2 의 macOS | 현재 트리에 macOS osal/oshw 가 없다 (`contrib/` 이동 여부 미확인). pysoem 은 1.1.5 부터 macOS 지원이라고 밝힌다 | 60 |
+| SOEM 을 Rust 에서 세 OS 로 빌드 | `cc` 크레이트로 정적 링크. macOS 에서 Linux 와 같이 동작하는 것은 확인했다(2026-11-29). Windows(Npcap)는 남았다 | 60 |
 
 ## 문서 번호 규칙
 
@@ -99,12 +99,13 @@ RT-Thread EtherKit 보드(Renesas RZ/N2L — Cortex-R52 400 MHz, EtherCAT ESC �
 | 54 | **DC · SYNC0** — 분산 클럭 동기 | M6 | 예정 |
 | 55 | **FoE** — 앱에서 파일 받기. 45 의 전 단계 | M5 | 예정 |
 | 56 | **EoE** (선택) | M6 | 예정 |
-| 60 | **baram-ecat 설계** — 화면 구성, retro-ui 재사용 방식, pysoem 래핑, 스레드 구조 | M4 | 예정 |
-| 61 | **NIC 선택 · 스캔 · 상태 전이** | M4 | 예정 |
-| 62 | **PDO 실시간 보기 · 그래프** | M4 | 예정 |
-| 63 | **SDO · 객체 사전 탐색** | M4 | 예정 |
-| 64 | **FoE 펌웨어 업데이트 화면** — 45 와 짝 | M5 | 예정 |
-| 65 | **세 OS 배포** — Windows Npcap, macOS BPF 권한, Linux raw socket 권한, GPL-3.0 정리 | M6 | 예정 |
+| 60 | **baram-ecat 뼈대 · SOEM 시험** — SOEM 을 `cc` 로 세 OS 에서 빌드하고 Rust 에서 `slaveinfo` 재현. 레트로 테마, 트리 · 상세 · 로그 · 상태 줄 배치 ([90](90-baram-ecat-ui.md)) | M4 | 예정 |
+| 61 | **NIC 선택 · 스캔 · 장치 트리** — General · EtherCAT 탭 (식별자, 상태 전이, AL status) | M4 | 예정 |
+| 62 | **주기 스레드 · Process Data · Online 탭** — PDO 매핑, 실시간 값, 출력 쓰기, 그래프 | M4 | 예정 |
+| 63 | **CoE 탭** — 객체 사전 탐색(SDO Info), SDO 읽기 · 쓰기 | M4 | 예정 |
+| 64 | **Update 탭** — FoE 펌웨어 업데이트, 45 와 짝 | M5 | 예정 |
+| 65 | **세 OS 배포** — macOS 유니버설 앱 · BPF 권한(`sudo` 또는 `/dev/bpf*` 권한 열기), Windows Npcap, Linux raw socket 권한(`sudo` 또는 `CAP_NET_RAW`), GPL-3.0 정리 | M6 | 예정 |
+| [90](90-baram-ecat-ui.md) | **baram-ecat 화면 설계 (메모)** — 트리 + 상세 탭 구조, 탭별 필요 상태, 스레드 구조. 60에서 정식 문서로 옮긴다 | M4 | 설계 메모 |
 
 ### 구현에서 제외한 것
 
@@ -129,6 +130,7 @@ RT-Thread EtherKit 보드(Renesas RZ/N2L — Cortex-R52 400 MHz, EtherCAT ESC �
 |---|---|
 | ![](images/system-overview.svg) | [00](00-project-overview.md) 시스템 구성 |
 | ![](images/roadmap.svg) | [00](00-project-overview.md) 마일스톤 |
+| ![](images/baram-ecat-layout.svg) | [90](90-baram-ecat-ui.md) baram-ecat 화면 구성 |
 
 그림은 전부 손으로 쓴 SVG 다. 코드블록 ASCII 아트는 한글이 2칸 폭이라 정렬이 깨진다. 아래 두 스크립트로 검사한다.
 
@@ -147,7 +149,7 @@ python3 firmware/docs/check_links.py    # 상대 링크 · 앵커
 | renesas/rz-fsp v4.3.0 | <https://github.com/renesas/rz-fsp> |
 | RT-Thread EtherKit BSP (참고만) | <https://github.com/RT-Thread-Studio/sdk-bsp-rzn2l-etherkit> |
 | SOES · SOEM | <https://github.com/OpenEtherCATsociety/SOES> · <https://github.com/OpenEtherCATsociety/SOEM> |
-| pysoem | <https://github.com/bnjmnp/pysoem> |
+| egui / eframe | <https://github.com/emilk/egui> |
 
 ### 아직 없는 자료
 
@@ -163,6 +165,7 @@ python3 firmware/docs/check_links.py    # 상대 링크 · 앵커
 | FRDM-IMXRT1186 | **라이브러리 관리**(커밋 고정 fetch + `SOURCES.md`), 문서 번호 대역, 부트로더 · TAG · `download.py`, 직접 쓰는 링커 스크립트 |
 | titan-mini (RA8P1) | 계층 규칙과 `check_layers.py`, CMake 구성, FSP 모듈을 glob 하지 않는 규칙, Renesas FSP 를 다뤄 본 경험(`bsp_linker_info.h`, `fsp.ld` 함정) |
 | ti-am263 (AM263, Cortex-R5F) | Cortex-R 경험(캐시 · MPU 를 켜는 자리), `common/hw/include` 의 넓은 공용 API 헤더 세트(cdc · loader · ymodem · nvs · eeprom · fault). **라이브러리 관리는 반례**다([11](11-vendor-libs.md) 2절) |
-| baram-term | `retro-ui` (pygame-ce 레트로 UI), 앱 구조, 세 OS 배포 경험 |
+| baram-term | 레트로 화면의 겉모습과 조작감 (테마 · 단축키 · 로그 창) |
+| 이전 Rust/egui 레트로 테마 도구 | **baram-ecat 의 뼈대** — egui 레트로 테마, 작업 스레드 ↔ 화면(`mpsc`), 텍스트 진행바, 개발용 스크린샷 환경변수, 세 OS 배포 스크립트 |
 
 같은 기능의 구현본이 여럿이면 **파일의 마지막 커밋일이 가장 최근인 것**을 가져온다. 예를 들어 log.c 는 ti-am263(2026-02)보다 titan-mini · FRDM 판이 우선이다.
